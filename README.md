@@ -63,20 +63,28 @@ seller = BlinkitSeller.from_tokens(
 
 ### Brand Central (Ads)
 
+Brand Central uses Firebase Email Link (passwordless) auth:
+
 ```python
 import asyncio
 from blinkit_seller import BlinkitAds
 
 async def main():
-    async with BlinkitAds(headless=True) as ads:
-        await ads.login(email="your@email.com", password="your_password")
+    async with BlinkitAds(headless=False) as ads:
+        # Option 1: Two-step (sends magic link to email)
+        await ads.login(email="your@email.com")
+        # Check email, then:
+        await ads.complete_login("https://brands.blinkit.com/auth/action?mode=signIn&oobCode=...")
+
+        # Option 2: One-step (if you already have the magic link)
+        # await ads.login(email="your@email.com", magic_link="https://...")
 
         info = await ads.get_advertiser_info()
         print(f"Advertiser: {info}")
 
         summary = await ads.get_performance_summary(
-            start_date="2026-02-01",
-            end_date="2026-02-28"
+            from_date="2026-02-01",
+            to_date="2026-02-28"
         )
         print(f"Performance: {summary}")
 
@@ -103,7 +111,7 @@ asyncio.run(main())
 |--------|-------------|
 | `get_advertiser_info()` | Account details |
 | `get_campaigns_config()` | Campaign configuration |
-| `get_performance_summary(start, end)` | Ad performance data |
+| `get_performance_summary(from_date, to_date)` | Ad performance data |
 | `list_campaigns()` | All campaigns |
 
 ## Architecture
